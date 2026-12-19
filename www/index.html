@@ -69,6 +69,9 @@ input:focus,textarea:focus{outline:2px solid var(--g);outline-offset:1px}
 .drw .chev{margin-inline-start:auto;transition:transform .25s;color:var(--mut)}.drw .open .chev{transform:rotate(180deg)}
 .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.sub.on{grid-template-rows:1fr}.sub>div{overflow:hidden;margin-right:18px;border-right:2px solid #1d5a33}
 .drw .sub button{font-size:.9rem;padding:11px 14px;color:#cfcfcf}.drw .sub button.lo{color:var(--red)}
+.fbtn{margin-inline-start:auto;width:40px;height:40px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--g);display:grid;place-items:center;cursor:pointer;transition:.2s}.fbtn.on{background:var(--gd);border-color:var(--g)}
+.fl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.fl.on{grid-template-rows:1fr;margin-bottom:12px}.fl>div{overflow:hidden;padding:2px}.fl input{border-radius:99px}.fl small{display:block;margin:6px 12px 0;color:var(--mut)}
+.card.hit{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
 </style>
 </head>
 <body>
@@ -110,13 +113,13 @@ function drawer(){const ov=document.createElement('div');ov.className='ov';const
  document.body.append(ov,dr);requestAnimationFrame(()=>{ov.classList.add('on');dr.classList.add('on')});
  const close=(f)=>{ov.classList.remove('on');dr.classList.remove('on');setTimeout(()=>{ov.remove();dr.remove();f&&f()},250)};
  ov.onclick=()=>close();dr.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>close(()=>go(b.dataset.n)));const stg=dr.querySelector('#stg'),sb=dr.querySelector('#sb');stg.onclick=()=>{sb.classList.toggle('on');stg.classList.toggle('open')};dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>close(()=>{const a=b.dataset.s;if(a=='logout')sure('هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟',()=>{db.session=null;save();toast('تم تسجيل الخروج');go('home')});else go(a)}))}
-function sure(msg,fn){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+function sure(msg,fn){const o=document.createElement('div');o.className='mx';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
  o.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0"><h2>تأكيد</h2><p class="mut" style="margin:8px 0 4px">${msg}</p><button class="btn red" id="sy">نعم، تسجيل الخروج</button><button class="btn ghost" id="sn">إلغاء</button></div>`;
  document.body.append(o);o.querySelector('#sy').onclick=()=>{o.remove();fn()};o.querySelector('#sn').onclick=()=>o.remove()}
 
 /* ===== لوحة الإدارة ===== */
 let aTab='stats';
-function mdl(h){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+function mdl(h){const o=document.createElement('div');o.className='mx';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
  o.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0">${h}<button class="btn ghost" id="mx">إغلاق</button></div>`;document.body.append(o);o.querySelector('#mx').onclick=()=>o.remove()}
 const stB=k=>`<span class="st ${STL[k][1]}">${STL[k][0]}</span>`;
 let aKind='lend',aUser='';
@@ -170,7 +173,7 @@ function adminReq(){const O=db.offers.filter(o=>o.status=='pending'),L=(db.loans
  +`<h2 style="margin:18px 0 10px">طلبات القروض (${L.length})</h2>`+(L.length?L.map(l=>`<div class="card"><div class="lg"><b>${dh(l.amount)} · ${l.months} أشهر</b><span class="st pending">قيد المعالجة</span></div><p class="mut">المقترض: ${nm(l.borrower)}<br>صاحب العرض: ${esc(l.by)}</p>${btns('la','lr',l.id)}</div>`).join(''):'<div class="card mut">لا توجد طلبات قروض.</div>');
  document.querySelectorAll('[data-oa],[data-or],[data-la],[data-lr]').forEach(b=>b.onclick=()=>{const k=Object.keys(b.dataset)[0],id=b.dataset[k],yes=k=='oa'||k=='la';
   sure2(yes?'الموافقة على هذا الطلب؟':'رفض هذا الطلب؟',yes?'نعم، موافقة':'نعم، رفض',!yes,()=>{decide(k,id);save();toast(yes?'تمت الموافقة':'تم الرفض',!yes);adminReq()})})}
-function sure2(msg,yes,red,fn){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
+function sure2(msg,yes,red,fn){const o=document.createElement('div');o.className='mx';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:grid;place-items:center;padding:20px';
  o.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0"><h2>تأكيد</h2><p class="mut" style="margin:8px 0 4px">${msg}</p><button class="btn ${red?'red':''}" id="sy">${yes}</button><button class="btn ghost" id="sn">إلغاء</button></div>`;
  document.body.append(o);o.querySelector('#sy').onclick=()=>{o.remove();fn()};o.querySelector('#sn').onclick=()=>o.remove()}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -254,9 +257,24 @@ const V={
   $('#ed').onclick=()=>go('create');
   $('#pub').onclick=()=>{const u=me(),id=Date.now();u.balance-=d.amount;db.offers.unshift({id,owner:u.username,by:u.first+' '+u.last,amount:d.amount,months:d.months,note:'',status:'pending'});addLog(u,'lend',d.amount,'pending',id,{months:d.months});save();toast('تم نشر العرض');go('space')}},
  /* استكشاف العروض */
- explore(){const me_=me(),list=db.offers.filter(o=>o.owner!=me_.username&&(!o.status||o.status=='approved'));app.innerHTML=head('استكشاف العروض')+(list.length?list.map(o=>`<div class="card"><div class="offer"><b>${dh(o.amount)}</b><span class="pill">${o.months} أشهر</span></div><p class="mut">المقرض: ${o.by}</p>${o.note?`<p>${o.note}</p>`:''}<button class="btn ghost" data-o="${o.id}">طلب القرض</button></div>`).join(''):'<div class="card mut">لا توجد عروض الآن.</div>');
-  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>requestLoan(+b.dataset.o))}
+ explore(){const me_=me(),all=db.offers.filter(o=>o.owner!=me_.username&&(!o.status||o.status=='approved'));
+  app.innerHTML=head('استكشاف العروض')+`<div class="fl" id="fl"><div><input id="fp" type="number" inputmode="numeric" min="0" placeholder="اكتب السعر (درهم)"><small id="fh"></small></div></div><div id="ol"></div>`;
+  const fb=document.createElement('button');fb.className='fbtn';fb.setAttribute('aria-label','بحث بالسعر');
+  fb.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';$('.top').append(fb);
+  const draw=()=>{const v=$('#fp').value,p=v===''?null:+v,L=all.slice();if(p!==null)L.sort((a,b)=>Math.abs(a.amount-p)-Math.abs(b.amount-p));
+   const hits=p===null?0:L.filter(o=>o.amount==p).length;$('#fh').textContent=p===null?'':hits?`${hits} عرض بهذا السعر في الأعلى، ثم الأقرب سعراً`:'لا يوجد عرض بهذا السعر، الأقرب سعراً يظهر أولاً';
+   $('#ol').innerHTML=L.length?L.map(o=>`<div class="card ${p!==null&&o.amount==p?'hit':''}"><div class="offer"><b>${dh(o.amount)}</b><span class="pill">${o.months} أشهر</span></div><p class="mut">المقرض: ${esc(o.by)}</p>${o.note?`<p>${esc(o.note)}</p>`:''}<button class="btn ghost" data-o="${o.id}">طلب القرض</button></div>`).join(''):'<div class="card mut">لا توجد عروض الآن.</div>';
+   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>requestLoan(+b.dataset.o))};
+  fb.onclick=()=>{const f=$('#fl');f.classList.toggle('on');fb.classList.toggle('on',f.classList.contains('on'));if(f.classList.contains('on'))setTimeout(()=>{const i=$('#fp');if(i)i.focus()},250)};
+  $('#fp').oninput=draw;draw()}
 };
+/* زر أو إيماءة الرجوع في الهاتف: يتراجع داخل التطبيق ولا يخرج إلا من الصفحة الرئيسية */
+function onBack(){const mx=document.querySelectorAll('.mx');if(mx.length){mx[mx.length-1].remove();return}
+ const ov=document.querySelector('.ov');if(ov){ov.click();return}
+ const cal=document.querySelector('#cal.on');if(cal){cal.classList.remove('on');return}
+ if(view=='space'||view=='home'){try{window.Capacitor.Plugins.App.exitApp()}catch(e){}return}
+ go(back[view]||'home')}
+try{window.Capacitor.Plugins.App.addListener('backButton',onBack)}catch(e){}
 render();
 </script>
 </body>
