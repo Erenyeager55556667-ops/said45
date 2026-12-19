@@ -1,0 +1,6 @@
+{
+  "appId": "com.jusoor.lending",
+  "appName": "جسور",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" }
+}
