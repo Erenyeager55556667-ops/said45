@@ -80,6 +80,11 @@ button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .btn:active,.act:active,.chip:active,.menu:active,.fbtn:active,.mini:active{transform:scale(.97)}
 .drw button:active{background:var(--card2)}
 @media (hover:none){.btn:hover{transform:none}.drw button:hover{background:none}.act:hover{border-color:var(--line)}.menu:hover{background:rgba(34,197,94,.18)}.av.ed:hover{filter:none}.cal .d:not(.on):hover{background:none}}
+.shield{width:56px;height:56px;border-radius:50%;background:var(--gd);color:var(--g);display:grid;place-items:center;margin:0 auto 10px;border:1px solid #1d5a33}
+.lnk{display:block;margin:12px auto 0;background:none;border:0;color:var(--g);font:inherit;font-size:.9rem;cursor:pointer}
+.mx>.card{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.fbtn{position:relative}.fbtn .dot{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:var(--red);color:#fff;font-size:.65rem;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.cnt{margin-inline-start:auto;min-width:22px;height:22px;border-radius:99px;background:var(--red);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center;padding:0 6px}
 </style>
 </head>
 <body>
@@ -117,7 +122,7 @@ const logHTML=u=>{const L=(db.log||[]).filter(l=>l.user==u.username);const T={le
 function bindSim(){document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const[r,st]=b.dataset.sim.split(':'),l=db.log.find(x=>x.ref==r);l.status=st;const o=db.offers.find(x=>x.id==r);if(o)o.status=st;
  if(st=='bad'){const u=me();u.balance+=l.amount;toast('رُفض العرض وأُعيد المبلغ لرصيدك',1)}else toast('تم قبول العرض');save();render()})}
 function drawer(){const ov=document.createElement('div');ov.className='ov';const dr=document.createElement('div');dr.className='drw';
- dr.innerHTML=`<h2 style="margin-bottom:14px">${CFG.name}<span style="color:var(--g)">.</span></h2><button data-n="account"><i>◉</i>معلومات حسابي</button><button data-n="history"><i>≡</i>العمليات والسجل</button><button id="stg"><i>⚙</i>الإعدادات<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub" id="sb"><div><button data-s="editinfo">تعديل معلومات الحساب</button><button data-s="topup">شحن الرصيد</button><button data-s="logout" class="lo">تسجيل الخروج</button></div></div>`;
+ dr.innerHTML=`<h2 style="margin-bottom:14px">${CFG.name}<span style="color:var(--g)">.</span></h2><button data-n="account"><i>◉</i>معلومات حسابي</button><button data-n="history"><i>≡</i>العمليات والسجل</button><button id="stg"><i>⚙</i>الإعدادات<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub" id="sb"><div><button data-s="editinfo">تعديل معلومات الحساب</button><button data-s="topup">شحن الرصيد</button><button data-s="security">الحماية والأمان</button><button data-s="logout" class="lo">تسجيل الخروج</button></div></div>`;
  document.body.append(ov,dr);requestAnimationFrame(()=>{ov.classList.add('on');dr.classList.add('on')});
  const close=(f)=>{ov.classList.remove('on');dr.classList.remove('on');setTimeout(()=>{ov.remove();dr.remove();f&&f()},250)};
  ov.onclick=()=>close();dr.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>close(()=>go(b.dataset.n)));const stg=dr.querySelector('#stg'),sb=dr.querySelector('#sb');stg.onclick=()=>{sb.classList.toggle('on');stg.classList.toggle('open')};dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>close(()=>{const a=b.dataset.s;if(a=='logout')sure('هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟',()=>{db.session=null;save();toast('تم تسجيل الخروج');go('home')});else go(a)}))}
@@ -135,7 +140,7 @@ let aKind='lend',aUser='';
 const roleUsers=t=>db.users.filter(u=>(db.log||[]).some(l=>l.user==u.username&&l.type==t));
 function adminHome(){const nl=roleUsers('lend').length,nb=roleUsers('borrow').length,pend=db.offers.filter(o=>o.status=='pending').length+(db.loans||[]).filter(l=>l.status=='pending').length;
  app.innerHTML=head('الإدارة')+`<div class="acts"><button class="act" id="al"><i>${nl}</i>المقرضون</button><button class="act" id="ab"><i>${nb}</i>المقترضون</button></div><button class="btn" id="ar" style="margin-top:14px">الطلبات${pend?` (${pend})`:''}</button><button class="btn ghost" id="au">جميع المستخدمين (${db.users.length})</button><button class="btn" id="at">خزينة الإدارة</button>`;
- $('#al').onclick=()=>{aKind='lend';go('adminlist')};$('#ab').onclick=()=>{aKind='borrow';go('adminlist')};$('#at').onclick=()=>go('treasury');$('#au').onclick=()=>go('allusers');$('#ar').onclick=()=>go('requests')}
+ $('#al').onclick=()=>{aKind='lend';go('adminlist')};$('#ab').onclick=()=>{aKind='borrow';go('adminlist')};$('#at').onclick=()=>go('treasury');$('#au').onclick=()=>go('allusers');$('#ar').onclick=()=>go('requests');adminMenuBtn()}
 function adminList(){const L=roleUsers(aKind);
  app.innerHTML=head(aKind=='lend'?'المقرضون':'المقترضون')+(L.length?L.map(u=>`<div class="card lg" data-u="${u.username}" style="cursor:pointer"><div><b>${u.first} ${u.last}</b><small>@${u.username}</small></div><span class="mut">‹</span></div>`).join(''):`<div class="card mut">${aKind=='lend'?'لا يوجد مقرضون بعد.':'لا يوجد مقترضون بعد.'}</div>`);
  document.querySelectorAll('[data-u]').forEach(c=>c.onclick=()=>{aUser=c.dataset.u;back.adminuser='adminlist';go('adminuser')})}
@@ -152,7 +157,7 @@ function adminAll(){app.innerHTML=head('جميع المستخدمين')+`<input 
   document.querySelectorAll('[data-u]').forEach(c=>c.onclick=()=>{aUser=c.dataset.u;back.adminuser='allusers';go('adminuser')});
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=b.dataset.d,u=db.users.find(x=>x.username==n);
    sure2(`حذف حساب ${u.first} ${u.last} نهائياً مع عروضه وسجل عملياته؟`,'نعم، حذف',true,()=>{
-    db.users=db.users.filter(x=>x.username!=n);db.offers=db.offers.filter(o=>o.owner!=n);db.log=(db.log||[]).filter(l=>l.user!=n);db.topups=(db.topups||[]).filter(t=>t.user!=n);db.loans=(db.loans||[]).filter(l=>l.borrower!=n);db.nts=(db.nts||[]).filter(t=>t.to!=n);
+    db.users=db.users.filter(x=>x.username!=n);db.offers=db.offers.filter(o=>o.owner!=n);db.log=(db.log||[]).filter(l=>l.user!=n);db.topups=(db.topups||[]).filter(t=>t.user!=n);db.loans=(db.loans||[]).filter(l=>l.borrower!=n);db.nts=(db.nts||[]).filter(t=>t.to!=n);db.codeReqs=(db.codeReqs||[]).filter(c=>c.user!=n);
     if(db.session==n)db.session=null;save();toast('تم حذف المستخدم',true);d()})})};
  $('#q').oninput=d;d()}
 const notify=(to,text)=>{db.nts=db.nts||[];db.nts.unshift({to,text,date:todayS(),read:false})};
@@ -163,9 +168,46 @@ function notifsView(){const u=me(),L=(db.nts||[]).filter(n=>n.to==u.username);
 /* طلب قرض: يذهب إلى الإدارة للمعالجة */
 function requestLoan(id){const u=me(),o=db.offers.find(x=>x.id==id);if(!o)return;
  if((db.loans||[]).filter(l=>l.borrower==u.username&&l.status!='bad').length>=3)return toast('لا يمكنك امتلاك أكثر من 3 قروض نشطة في الوقت نفسه',1);
- sure2(`طلب قرض بقيمة ${dh(o.amount)} لمدة ${o.months} أشهر؟ سيُرسل طلبك إلى الإدارة للمعالجة.`,'نعم، إرسال الطلب',false,()=>{
-  const lid=Date.now();db.loans=db.loans||[];db.loans.unshift({id:lid,offer:o.id,borrower:u.username,lender:o.owner||'',by:o.by,amount:o.amount,months:o.months,date:todayS(),status:'pending'});
-  o.status='requested';addLog(u,'borrow',o.amount,'pending',lid,{months:o.months});save();toast('أُرسل طلبك إلى الإدارة للمعالجة');go('space')})}
+ loanModal(o)}
+const SHIELD='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+function sendCodeRequest(u){db.codeReqs=db.codeReqs||[];if(db.codeReqs.some(c=>c.user==u.username&&c.status=='pending'))return false;db.codeReqs.unshift({id:Date.now(),user:u.username,date:todayS(),status:'pending'});save();return true}
+/* نافذة تأكيد الهوية عند طلب قرض: رقم البطاقة الوطنية + كود الحماية (يُستعمل مرة واحدة) */
+function loanModal(o){const u=me(),m=document.createElement('div');m.className='mx';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:60;display:grid;place-items:center;padding:20px';
+ m.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0"><div class="shield">${SHIELD}</div><h2 style="text-align:center">تأكيد الهوية</h2><p class="mut" style="text-align:center;margin:4px 0 6px">طلب قرض بقيمة ${dh(o.amount)} لمدة ${o.months} أشهر</p>
+ <label>رقم البطاقة الوطنية</label><input id="lc" autocomplete="off" placeholder="AB123456" style="direction:ltr;text-align:center;text-transform:uppercase">
+ <label>كود الحماية</label><input id="lk" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" style="direction:ltr;text-align:center;letter-spacing:.45em;font-size:1.3rem">
+ <div class="err" id="le"></div><button class="btn" id="ly">تأكيد وإرسال الطلب</button><button class="btn ghost" id="ln">إلغاء</button><button type="button" class="lnk" id="lr">لا تملك كوداً؟ اطلبه من الإدارة</button></div>`;
+ document.body.append(m);const q=x=>m.querySelector(x);
+ q('#ln').onclick=()=>m.remove();
+ q('#lk').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+ q('#lr').onclick=()=>toast(sendCodeRequest(u)?'أُرسل طلب الكود إلى الإدارة':'طلبك السابق ما زال قيد المعالجة');
+ q('#ly').onclick=()=>{const cin=q('#lc').value.trim().toUpperCase(),code=q('#lk').value.trim(),er=q('#le');
+  if(!u.cin){er.textContent='لا يوجد رقم بطاقة وطنية في حسابك.';return}
+  if(cin!==String(u.cin).toUpperCase()){er.textContent='رقم البطاقة الوطنية غير مطابق لحسابك.';return}
+  if(!/^\d{6}$/.test(code)){er.textContent='أدخل كود الحماية المكوّن من 6 أرقام.';return}
+  if(!u.code){er.textContent='لا يوجد كود نشط. اطلب كوداً جديداً من الإدارة.';return}
+  if(code!==u.code){er.textContent='كود الحماية غير صحيح.';return}
+  u.code=null;const lid=Date.now();db.loans=db.loans||[];db.loans.unshift({id:lid,offer:o.id,borrower:u.username,lender:o.owner||'',by:o.by,amount:o.amount,months:o.months,date:todayS(),status:'pending'});
+  o.status='requested';addLog(u,'borrow',o.amount,'pending',lid,{months:o.months});save();m.remove();toast('أُرسل طلبك إلى الإدارة للمعالجة');go('space')}}
+/* الحماية والأمان (المستخدم) */
+function securityView(){app.innerHTML=head('الحماية والأمان')+`<div class="card lg" style="opacity:.6"><div><b>تغيير كلمة السر</b><small>سنفعّلها لاحقاً</small></div><span class="st pending">قريباً</span></div><div class="card lg" id="sc" style="cursor:pointer"><div><b>كود الحماية</b><small>اطلب كوداً لتأكيد طلبات القروض</small></div><span class="mut">‹</span></div>`;$('#sc').onclick=()=>go('codereq')}
+function codeReqView(){const u=me(),pend=(db.codeReqs||[]).some(c=>c.user==u.username&&c.status=='pending');
+ app.innerHTML=head('كود الحماية')+`<div class="card" style="text-align:center"><div class="shield">${SHIELD}</div><h2>كود الحماية</h2><p class="mut" style="margin:6px 0 14px">يلزمك كود حماية جديد في كل عملية طلب قرض. اطلبه من الإدارة، وسيصلك في الإشعارات (أيقونة الجرس) ويُستعمل مرة واحدة.</p>${pend?'<span class="st pending">طلبك قيد المعالجة</span>':u.code?'<span class="st ok">لديك كود جاهز في الإشعارات</span>':''}</div><button class="btn" id="rq" ${pend?'disabled':''}>${pend?'تم إرسال الطلب':'إرسال الطلب إلى الإدارة'}</button>`;
+ $('#rq').onclick=()=>{if(sendCodeRequest(u)){toast('أُرسل طلب الكود إلى الإدارة');render()}}}
+/* الإدارة: قائمة جانبية وطلبات الكود */
+const pendCodes=()=>(db.codeReqs||[]).filter(c=>c.status=='pending').length;
+function adminMenuBtn(){const n=pendCodes(),b=document.createElement('button');b.className='fbtn';b.setAttribute('aria-label','القائمة');
+ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'+(n?`<span class="dot">${n}</span>`:'');$('.top').append(b);b.onclick=adminDrawer}
+function adminDrawer(){const n=pendCodes(),ov=document.createElement('div');ov.className='ov';const dr=document.createElement('div');dr.className='drw';
+ dr.innerHTML=`<h2 style="margin-bottom:14px">الإدارة<span style="color:var(--g)">.</span></h2><button id="ac"><i>◈</i>طلبات الكود${n?`<span class="cnt">${n}</span>`:''}</button>`;
+ document.body.append(ov,dr);requestAnimationFrame(()=>{ov.classList.add('on');dr.classList.add('on')});
+ const close=f=>{ov.classList.remove('on');dr.classList.remove('on');setTimeout(()=>{ov.remove();dr.remove();f&&f()},250)};
+ ov.onclick=()=>close();dr.querySelector('#ac').onclick=()=>close(()=>go('codes'))}
+const rnd6=()=>{let r;try{r=crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){r=Math.floor(Math.random()*4e9)}return String(r%900000+100000)};
+function adminCodes(){const L=(db.codeReqs||[]).filter(c=>c.status=='pending');
+ app.innerHTML=head('طلبات الكود')+(L.length?L.map(c=>{const u=db.users.find(x=>x.username==c.user);return u?`<div class="card lg" data-c="${c.id}" style="cursor:pointer"><div><b>${esc(u.first)} ${esc(u.last)}</b><small>@${esc(u.username)} · ${c.date}</small></div><span class="st pending">إرسال كود</span></div>`:''}).join(''):'<div class="card mut">لا توجد طلبات كود.</div>');
+ document.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{const c=db.codeReqs.find(x=>x.id==el.dataset.c),u=db.users.find(x=>x.username==c.user),code=rnd6();
+  u.code=code;c.status='sent';notify(u.username,`كود الحماية الخاص بك: ${code} — يُستعمل في عملية طلب واحدة.`);save();toast(`تم إرسال الكود إلى ${u.first} ${u.last}`);adminCodes()})}
 /* قرارات الإدارة على طلبات العروض والقروض */
 function decide(k,id){const U=n=>db.users.find(x=>x.username==n),setLog=(t,st)=>{const l=(db.log||[]).find(x=>x.type==t&&String(x.ref)==String(id));if(l)l.status=st};
  if(k[0]=='o'){const o=db.offers.find(x=>x.id==id),u=U(o.owner),yes=k=='oa';o.status=yes?'approved':'bad';setLog('lend',yes?'ok':'bad');
@@ -197,7 +239,7 @@ const head=(t,back)=>`<div class="top"><button class="back" id="bk" aria-label="
 const go=v=>{view=v;render()};let view=db.session?'space':'home',draft;
 
 function render(){V[view]();const b=$('#bk');if(b)b.onclick=()=>go(back[view]||'home')}
-const back={requests:'admin',notifs:'space',allusers:'admin',opdetail:'space',adminlist:'admin',adminuser:'adminlist',treasury:'admin',account:'space',history:'space',settings:'space',editinfo:'space',topup:'space',login:'home',signup:'home',admin:'home',create:'space',review:'create',explore:'space'};
+const back={security:'space',codereq:'security',codes:'admin',requests:'admin',notifs:'space',allusers:'admin',opdetail:'space',adminlist:'admin',adminuser:'adminlist',treasury:'admin',account:'space',history:'space',settings:'space',editinfo:'space',topup:'space',login:'home',signup:'home',admin:'home',create:'space',review:'create',explore:'space'};
 const V={
  /* 1) الصفحة الرئيسية */
  home(){app.innerHTML=`<div class="admin" id="adm"><div><b>الإدارة</b><span class="mut">دخول مدير المنصة</span></div><span>←</span></div>
@@ -205,7 +247,7 @@ const V={
   <div style="margin-top:34px"><button class="btn" id="li">تسجيل الدخول</button><button class="btn ghost" id="su">إنشاء حساب</button></div>
   <p class="note">نسخة محاكاة: لا توجد أموال حقيقية.</p>`;
   $('#adm').onclick=()=>go('admin');$('#li').onclick=()=>go('login');$('#su').onclick=()=>go('signup')},
- admin(){adminHome()},adminlist(){adminList()},allusers(){adminAll()},opdetail(){opDetail()},requests(){adminReq()},notifs(){notifsView()},adminuser(){adminUser()},
+ admin(){adminHome()},adminlist(){adminList()},allusers(){adminAll()},opdetail(){opDetail()},requests(){adminReq()},notifs(){notifsView()},security(){securityView()},codereq(){codeReqView()},codes(){adminCodes()},adminuser(){adminUser()},
  treasury(){app.innerHTML=head('خزينة الإدارة')+'<div class="card mut">هذا القسم سنحدد محتواه لاحقاً.</div>'},
  /* 2) تسجيل الدخول */
  login(){app.innerHTML=head('تسجيل الدخول')+`<form class="card" id="f"><label>اسم المستخدم</label><input name="u" required autocomplete="username"><label>كلمة السر</label>${pwf('p','')}<div class="err" id="e"></div><button class="btn">دخول</button></form>`;
